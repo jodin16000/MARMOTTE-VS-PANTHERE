@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Marmotte vs Panthère - Multijoueur</title>
+<style>
+  body {
+    font-family: Arial;
+    text-align: center;
+    background: #222;
+    color: white;
+  }
+  .arena {
+    display: flex;
+    justify-content: space-around;
+    margin-top: 30px;
+  }
+  .character {
+    width: 200px;
+  }
+  .bar {
+    height: 20px;
+    background: red;
+    margin: 5px;
+  }
+  button {
+    padding: 10px;
+    margin: 5px;
+    font-size: 14px;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<h1>🐿️ Marmotte vs 🐆 Panthère (2 joueurs)</h1>
+<h2 id="turn">Tour : Marmotte</h2>
+
+<div class="arena">
+  <div class="character">
+    <h2>Marmotte</h2>
+    <div id="marmotteHP" class="bar"></div>
+    <p id="marmotteText">100 PV</p>
+    <button onclick="attack('marmotte')">Attaquer</button>
+    <button onclick="defend('marmotte')">Défendre</button>
+  </div>
+
+  <div class="character">
+    <h2>Panthère</h2>
+    <div id="panthereHP" class="bar"></div>
+    <p id="panthereText">100 PV</p>
+    <button onclick="attack('panthere')">Attaquer</button>
+    <button onclick="defend('panthere')">Défendre</button>
+  </div>
+</div>
+
+<p id="log"></p>
+
+<script>
+let marmotteHP = 100;
+let panthereHP = 100;
+
+let defendingM = false;
+let defendingP = false;
+
+let currentTurn = "marmotte";
+
+function updateUI() {
+  document.getElementById("marmotteHP").style.width = marmotteHP + "%";
+  document.getElementById("panthereHP").style.width = panthereHP + "%";
+  document.getElementById("marmotteText").innerText = marmotteHP + " PV";
+  document.getElementById("panthereText").innerText = panthereHP + " PV";
+  document.getElementById("turn").innerText =
+    "Tour : " + (currentTurn === "marmotte" ? "Marmotte 🐿️" : "Panthère 🐆");
+}
+
+function attack(player) {
+  if (player !== currentTurn) return;
+
+  let dmg = Math.floor(Math.random() * 15) + 5;
+
+  if (player === "marmotte") {
+    if (defendingP) {
+      dmg = Math.floor(dmg / 2);
+      defendingP = false;
+    }
+    panthereHP -= dmg;
+    log("🐿️ Marmotte attaque : -" + dmg);
+  } else {
+    if (defendingM) {
+      dmg = Math.floor(dmg / 2);
+      defendingM = false;
+    }
+    marmotteHP -= dmg;
+    log("🐆 Panthère attaque : -" + dmg);
+  }
+
+  checkWin();
+  switchTurn();
+  updateUI();
+}
+
+function defend(player) {
+  if (player !== currentTurn) return;
+
+  if (player === "marmotte") {
+    defendingM = true;
+    log("🛡️ Marmotte se défend !");
+  } else {
+    defendingP = true;
+    log("🛡️ Panthère se défend !");
+  }
+
+  switchTurn();
+  updateUI();
+}
+
+function switchTurn() {
+  currentTurn = currentTurn === "marmotte" ? "panthere" : "marmotte";
+}
+
+function checkWin() {
+  if (marmotteHP <= 0) {
+    log("🐆 Panthère gagne !");
+    disableButtons();
+  }
+  if (panthereHP <= 0) {
+    log("🐿️ Marmotte gagne !");
+    disableButtons();
+  }
+}
+
+function disableButtons() {
+  document.querySelectorAll("button").forEach(btn => btn.disabled = true);
+}
+
+function log(text) {
+  document.getElementById("log").innerText = text;
+}
+
+updateUI();
+</script>
+
+</body>
+</html>
